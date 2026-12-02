@@ -8,3 +8,10 @@ Space Dood is a bot (yes, the spelling mistake is intentional) that has many fea
 |ban|Yep!|Yep!|
 |warn|Yep!|Yep!|
 |timeout|Yep!|Yep!|
+
+## Tickets
+|Command|Prefix?|Slash?|
+|---|---|---|
+|ticketrole|Yep!|Yep!|
+|ticketpanel|Yep!|Yep!|
+|ticketclose|Yep!|Yep!|
