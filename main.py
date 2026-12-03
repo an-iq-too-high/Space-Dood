@@ -2822,9 +2822,8 @@ async def question_slash(
 
 
 
-
 # ==================================
-# SLASH EMAIL COMMAND
+# EMAIL-SLASH (/)
 # ==================================
 
 email_cooldowns = {}
@@ -2863,6 +2862,7 @@ async def email_slash(
     now = datetime.datetime.now(
         datetime.timezone.utc
     ).timestamp()
+
     last_used = email_cooldowns.get(interaction.user.id, 0)
 
     if now - last_used < 30:
@@ -2902,6 +2902,12 @@ async def email_slash(
         )
         return
 
+    # Add Space Dood's automatic signature
+    body += (
+        f'\n\n(Space Dood TM. Message by "{interaction.user.id}", '
+        f'or the other name "{interaction.user.display_name}".)'
+    )
+
     await interaction.response.defer(ephemeral=True)
 
     try:
@@ -2911,7 +2917,9 @@ async def email_slash(
             subject,
             body
         )
+
         email_cooldowns[interaction.user.id] = now
+
         await interaction.followup.send(
             f"✅ Email successfully sent to **{recipient}**!",
             ephemeral=True
@@ -2926,6 +2934,7 @@ async def email_slash(
 
     except (smtplib.SMTPException, OSError, ValueError) as error:
         print("Email sending error:", error)
+
         await interaction.followup.send(
             "❌ Couldn't send the email. Check your Gmail settings "
             "and try again.",
