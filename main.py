@@ -2896,12 +2896,22 @@ async def email_slash(
     await interaction.response.defer(ephemeral=True)
 
     try:
-        await asyncio.to_thread(
-            send_email_sync,
-            recipient,
-            subject,
-            body
-        )
+        # Automatically append Space Dood's signature
+        signature = (
+        "\n\n"
+        "Space Dood TM.\n"
+        f'Message by "{interaction.user.id}", '
+        f'"{interaction.user.display_name}"'
+)
+
+body += signature
+
+await asyncio.to_thread(
+    send_email_sync,
+    recipient,
+    subject,
+    body
+)
         email_cooldowns[interaction.user.id] = now
         await interaction.followup.send(
             f"✅ Email successfully sent to **{recipient}**!",
