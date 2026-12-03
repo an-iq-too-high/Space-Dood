@@ -1,4 +1,3 @@
-
 name: Run Discord Bot
 
 on:
@@ -30,4 +29,6 @@ jobs:
         env:
           DISCORD_SECRET: ${{ secrets.DISCORD_SECRET }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          EMAIL_ADDRESS: ${{ secrets.EMAIL_ADDRESS }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
         run: python main.py
