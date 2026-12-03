@@ -2904,8 +2904,8 @@ async def email_slash(
 
     # Add Space Dood's automatic signature
     body += (
-        f'\n\n(Space Dood TM. Message by "{interaction.user.id}", '
-        f'or the other name "{interaction.user.display_name}".)'
+        f'\n\nSpace Dood TM. Message by "{interaction.user.id}", '
+        f'or "{interaction.user.display_name}".'
     )
 
     await interaction.response.defer(ephemeral=True)
