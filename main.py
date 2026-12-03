@@ -4,6 +4,8 @@ import random
 import datetime
 import asyncio
 import aiohttp
+import smtplib
+from email.message import EmailMessage
 import discord
 from discord.ext import commands, tasks
 from discord import app_commands
@@ -62,6 +64,31 @@ def save_json(filename, data):
     with open(temporary_file, "w") as file:
         json.dump(data, file, indent=4)
     os.replace(temporary_file, filename)
+
+
+# ==================================
+# GMAIL SMTP HELPER
+# ==================================
+
+def send_email_sync(recipient, subject, body):
+    sender = os.getenv("EMAIL_ADDRESS")
+    app_password = os.getenv("EMAIL_APP_PASSWORD")
+
+    if not sender or not app_password:
+        raise RuntimeError(
+            "EMAIL_ADDRESS or EMAIL_APP_PASSWORD is missing."
+        )
+
+    message = EmailMessage()
+    message["From"] = sender
+    message["To"] = recipient
+    message["Subject"] = subject
+    message.set_content(body)
+
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=20) as server:
+        server.starttls()
+        server.login(sender, app_password)
+        server.send_message(message)
 
 
 # ==================================
@@ -2792,6 +2819,118 @@ async def question_slash(
 
     for chunk in chunks:
         await interaction.followup.send(chunk)
+
+
+
+
+# ==================================
+# SLASH EMAIL COMMAND
+# ==================================
+
+email_cooldowns = {}
+
+
+@bot.tree.command(
+    name="email",
+    description="Send an email using Space Dood"
+)
+@app_commands.describe(
+    recipient="The recipient's email address",
+    subject="The subject of the email",
+    body="The contents of the email"
+)
+@app_commands.default_permissions(manage_guild=True)
+async def email_slash(
+    interaction: discord.Interaction,
+    recipient: str,
+    subject: str,
+    body: str
+):
+    if interaction.guild is None:
+        await interaction.response.send_message(
+            "This command can only be used in a server.",
+            ephemeral=True
+        )
+        return
+
+    if not can_manage_ticket_settings(interaction.user):
+        await interaction.response.send_message(
+            "You need the Manage Server permission to send emails.",
+            ephemeral=True
+        )
+        return
+
+    now = datetime.datetime.now(
+        datetime.timezone.utc
+    ).timestamp()
+    last_used = email_cooldowns.get(interaction.user.id, 0)
+
+    if now - last_used < 30:
+        remaining = int(30 - (now - last_used))
+        await interaction.response.send_message(
+            f"⏳ Please wait {remaining} seconds before sending another email.",
+            ephemeral=True
+        )
+        return
+
+    recipient = recipient.strip()
+    subject = subject.strip()
+
+    if (
+        len(recipient) > 254
+        or recipient.count("@") != 1
+        or any(character.isspace() for character in recipient)
+        or "." not in recipient.rsplit("@", 1)[-1]
+    ):
+        await interaction.response.send_message(
+            "❌ Please enter a valid email address.",
+            ephemeral=True
+        )
+        return
+
+    if not subject or len(subject) > 200:
+        await interaction.response.send_message(
+            "❌ The subject must be between 1 and 200 characters.",
+            ephemeral=True
+        )
+        return
+
+    if not body.strip() or len(body) > 4000:
+        await interaction.response.send_message(
+            "❌ The email body must be between 1 and 4000 characters.",
+            ephemeral=True
+        )
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    try:
+        await asyncio.to_thread(
+            send_email_sync,
+            recipient,
+            subject,
+            body
+        )
+        email_cooldowns[interaction.user.id] = now
+        await interaction.followup.send(
+            f"✅ Email successfully sent to **{recipient}**!",
+            ephemeral=True
+        )
+
+    except RuntimeError:
+        await interaction.followup.send(
+            "❌ Email isn't configured! Add EMAIL_ADDRESS and "
+            "EMAIL_APP_PASSWORD to your environment variables.",
+            ephemeral=True
+        )
+
+    except (smtplib.SMTPException, OSError, ValueError) as error:
+        print("Email sending error:", error)
+        await interaction.followup.send(
+            "❌ Couldn't send the email. Check your Gmail settings "
+            "and try again.",
+            ephemeral=True
+        )
 
 
 @bot.tree.command(name="kick", description="Kick a member")
