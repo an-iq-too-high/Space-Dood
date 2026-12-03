@@ -2823,6 +2823,7 @@ async def question_slash(
 
 
 
+
 # ==================================
 # SLASH EMAIL COMMAND
 # ==================================
@@ -2834,32 +2835,22 @@ email_cooldowns = {}
     name="email",
     description="Send an email using Space Dood"
 )
+@app_commands.allowed_contexts(
+    guilds=True,
+    dms=True,
+    private_channels=True
+)
 @app_commands.describe(
     recipient="The recipient's email address",
     subject="The subject of the email",
     body="The contents of the email"
 )
-@app_commands.default_permissions(manage_guild=True)
 async def email_slash(
     interaction: discord.Interaction,
     recipient: str,
     subject: str,
     body: str
 ):
-    if interaction.guild is None:
-        await interaction.response.send_message(
-            "This command can only be used in a server.",
-            ephemeral=True
-        )
-        return
-
-    if not can_manage_ticket_settings(interaction.user):
-        await interaction.response.send_message(
-            "You need the Manage Server permission to send emails.",
-            ephemeral=True
-        )
-        return
-
     now = datetime.datetime.now(
         datetime.timezone.utc
     ).timestamp()
