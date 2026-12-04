@@ -25,6 +25,9 @@ jobs:
       - name: Install discord.py
         run: pip install discord.py
 
+      - name: Install Groq
+        run: pip install groq
+
       - name: Start Discord Bot
         env:
           DISCORD_SECRET: ${{ secrets.DISCORD_SECRET }}
