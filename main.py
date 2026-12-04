@@ -1353,7 +1353,7 @@ async def get_animal_image(animal):
 # GROQ AI FUNCTION
 # ==================================
 
-async def ask_ollama(question):
+async def ask_groq(question):
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
@@ -1367,7 +1367,7 @@ async def ask_ollama(question):
     }
 
     payload = {
-        "model": "openai/gpt-oss-20b",
+        "model": "openai/gpt-oss-120b",
         "messages": [
             {
                 "role": "user",
