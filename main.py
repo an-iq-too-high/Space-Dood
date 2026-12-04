@@ -1368,7 +1368,7 @@ async def ask_groq(question):
             messages=[
                 {
                     "role": "user",
-                    "content": ""
+                    "content": question
                 }
             ],
             temperature=1,
