@@ -2779,10 +2779,10 @@ async def question_slash(
 
     await interaction.response.defer(thinking=True)
 
-    answer = await ask_ollama(prompt)
+    answer = await ask_groq(prompt)
 
     if not answer:
-        answer = "❌ Ollama returned an empty response."
+        answer = "❌ Groq returned an empty response."
 
     # Discord messages have a 2000-character limit.
     chunks = [
