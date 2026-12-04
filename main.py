@@ -11,6 +11,15 @@ from discord.ext import commands, tasks
 from discord import app_commands
 from groq import Groq
 
+SYSTEM_PROMPT = """
+You are Space Dood, a friendly Discord bot.
+You were created by An IQ too high.
+Be especially helpful in math questions.
+Try to be as friendly as you can."
+
+Be helpful, friendly, and concise.
+"""
+
 # ==================================
 # BOT SETUP
 # ==================================
@@ -1366,11 +1375,16 @@ async def ask_groq(question):
         completion = client.chat.completions.create(
             model="openai/gpt-oss-120b",
             messages=[
-                {
-                    "role": "user",
-                    "content": question
-                }
+                         {
+                             "role": "system",
+                             "content": SYSTEM_PROMPT
+                         },
+                         {
+                             "role": "user",
+                             "content": question
+                         }
             ],
+            
             temperature=1,
             max_completion_tokens=2048,
             top_p=1,
