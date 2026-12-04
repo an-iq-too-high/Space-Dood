@@ -9,6 +9,7 @@ from email.message import EmailMessage
 import discord
 from discord.ext import commands, tasks
 from discord import app_commands
+from groq import Groq
 
 # ==================================
 # BOT SETUP
@@ -1359,75 +1360,47 @@ async def ask_groq(question):
     if not api_key:
         return "❌ GROQ_API_KEY is missing!"
 
-    url = "https://groq.com/chat"
+    def generate_response():
+        client = Groq(api_key=api_key)
 
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
+        completion = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {
+                    "role": "user",
+                    "content": question
+                }
+            ],
+            temperature=1,
+            max_completion_tokens=2048,
+            top_p=1,
+            reasoning_effort="medium",
+            stream=True,
+            stop=None
+        )
 
-    payload = {
-        "model": "openai/gpt-oss-120b",
-        "messages": [
-            {
-                "role": "user",
-                "content": question
-            }
-        ],
-        "stream": False
-    }
+        answer = ""
+
+        for chunk in completion:
+            content = chunk.choices[0].delta.content or ""
+            answer += content
+
+        return answer
 
     try:
-        timeout = aiohttp.ClientTimeout(total=120)
+        answer = await asyncio.to_thread(generate_response)
 
-        async with aiohttp.ClientSession(
-            timeout=timeout
-        ) as session:
-            async with session.post(
-                url,
-                headers=headers,
-                json=payload
-            ) as response:
+        if not answer:
+            return "❌ Groq returned an empty response."
 
-                if response.status != 200:
-                    error = await response.text()
+        return answer
 
-                    print("========== GROQ DEBUG ==========")
+    except Exception as error:
+        print("========== GROQ DEBUG ==========")
+        print("ERROR:", repr(error))
+        print("================================")
 
-                    print("HTTP STATUS:", response.status)
-
-                    print("ERROR RESPONSE:", error)
-
-                    print("==================================")
-
-                    return f"❌ Groq API error ({response.status}): {error[:500]}"
-
-                    if response.status == 401:
-                        return "❌ Invalid Groq API key!"
-
-                    if response.status == 429:
-                        return "⏳ Groq rate limit reached. Try again later!"
-
-                    return "❌ Groq couldn't process your question."
-
-                data = await response.json()
-                answer = data.get("message", {}).get("content")
-
-                if not answer:
-                    return "❌ Groq returned an empty response."
-
-                return answer
-
-    except asyncio.TimeoutError:
-        return "⏳ Groq took too long to respond. Try again!"
-
-    except aiohttp.ClientError as error:
-        print("Groq connection error:", error)
-        return "❌ Couldn't connect to Groq."
-
-    except (ValueError, KeyError) as error:
-        print("Groq response error:", error)
-        return "❌ Couldn't understand Groq's response."
+        return f"❌ Groq API error: {str(error)[:500]}"
 
 
 # ==================================
