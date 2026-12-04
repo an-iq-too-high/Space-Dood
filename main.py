@@ -1350,16 +1350,16 @@ async def get_animal_image(animal):
 
 
 # ==================================
-# OLLAMA AI FUNCTION
+# GROQ AI FUNCTION
 # ==================================
 
 async def ask_ollama(question):
-    api_key = os.getenv("OLLAMA_API_KEY")
+    api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
-        return "❌ OLLAMA_API_KEY is missing!"
+        return "❌ GROQ_API_KEY is missing!"
 
-    url = "https://ollama.com/api/chat"
+    url = "https://groq.com/chat"
 
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -1367,7 +1367,7 @@ async def ask_ollama(question):
     }
 
     payload = {
-        "model": "gemma4:31b",
+        "model": "openai/gpt-oss-20b",
         "messages": [
             {
                 "role": "user",
@@ -1392,7 +1392,7 @@ async def ask_ollama(question):
                 if response.status != 200:
                     error = await response.text()
 
-                    print("========== OLLAMA DEBUG ==========")
+                    print("========== GROQ DEBUG ==========")
 
                     print("HTTP STATUS:", response.status)
 
@@ -1400,34 +1400,34 @@ async def ask_ollama(question):
 
                     print("==================================")
 
-                    return f"❌ Ollama API error ({response.status}): {error[:500]}"
+                    return f"❌ Groq API error ({response.status}): {error[:500]}"
 
                     if response.status == 401:
-                        return "❌ Invalid Ollama API key!"
+                        return "❌ Invalid Groq API key!"
 
                     if response.status == 429:
-                        return "⏳ Ollama rate limit reached. Try again later!"
+                        return "⏳ Groq rate limit reached. Try again later!"
 
-                    return "❌ Ollama couldn't process your question."
+                    return "❌ Groq couldn't process your question."
 
                 data = await response.json()
                 answer = data.get("message", {}).get("content")
 
                 if not answer:
-                    return "❌ Ollama returned an empty response."
+                    return "❌ Groq returned an empty response."
 
                 return answer
 
     except asyncio.TimeoutError:
-        return "⏳ Ollama took too long to respond. Try again!"
+        return "⏳ Groq took too long to respond. Try again!"
 
     except aiohttp.ClientError as error:
-        print("Ollama connection error:", error)
-        return "❌ Couldn't connect to Ollama."
+        print("Groq connection error:", error)
+        return "❌ Couldn't connect to Groq."
 
     except (ValueError, KeyError) as error:
-        print("Ollama response error:", error)
-        return "❌ Couldn't understand Ollama's response."
+        print("Groq response error:", error)
+        return "❌ Couldn't understand Groq's response."
 
 
 # ==================================
