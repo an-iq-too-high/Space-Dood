@@ -1365,18 +1365,6 @@ async def get_animal_image(animal):
 # GROQ AI FUNCTION
 # ==================================
 
-CHAT_HISTORY_FILE = "chat_history.json"
-
-def load_chat_history():
-    if not os.path.exists(CHAT_HISTORY_FILE):
-        return {}
-
-    try:
-        with open(CHAT_HISTORY_FILE, "r", encoding="utf-8") as file:
-            return json.load(file)
-    except (json.JSONDecodeError, OSError):
-        return {}
-
 async def ask_groq(question, user_id):
     api_key = os.getenv("GROQ_API_KEY")
 
