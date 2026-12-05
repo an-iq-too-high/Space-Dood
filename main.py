@@ -1361,15 +1361,37 @@ async def get_animal_image(animal):
         return None
 
 
+
 # ==================================
 # GROQ AI FUNCTION
 # ==================================
 
-async def ask_groq(question):
+async def ask_groq(question, bot):
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
         return "❌ GROQ_API_KEY is missing!"
+
+    # Fetch Space Dood's application emojis
+    try:
+        app_emojis = await bot.fetch_application_emojis()
+
+        emoji_list = "\n".join(
+            f"{emoji.name}: {emoji}"
+            for emoji in app_emojis
+        )
+
+    except discord.HTTPException as error:
+        print("Could not fetch application emojis:", repr(error))
+        emoji_list = ""
+
+    # Add emojis to Space Dood's AI instructions
+    system_prompt = SYSTEM_PROMPT + (
+        "\n\nYou can use these Discord application emojis "
+        "in your responses. Use their exact markup:\n"
+        + emoji_list
+        + "\nOnly use these emojis when appropriate."
+    )
 
     def generate_response():
         client = Groq(api_key=api_key)
@@ -1377,16 +1399,16 @@ async def ask_groq(question):
         completion = client.chat.completions.create(
             model="openai/gpt-oss-120b",
             messages=[
-                         {
-                             "role": "system",
-                             "content": SYSTEM_PROMPT
-                         },
-                         {
-                             "role": "user",
-                             "content": question
-                         }
+                {
+                    "role": "system",
+                    "content": system_prompt
+                },
+                {
+                    "role": "user",
+                    "content": question
+                }
             ],
-            
+
             temperature=1,
             max_completion_tokens=2048,
             top_p=1,
