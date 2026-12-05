@@ -15,8 +15,8 @@ EMAIL_APP_PASSWORD=your_gmail_app_password
 # --- Optional AI Settings ---
 AI_ENABLED=true
 AI_MAX_HISTORY=0
-AI_SYSTEM_PROMPT=You are Space Dood, a friendly and helpful Discord bot!
+AI_SYSTEM_PROMPT=You are Space Dood, a friendly and helpful Discord bot who mostly helps in math
 
 # --- Optional Bot Settings ---
 BOT_PREFIX=!
-BOT_STATUS=Watching over the galaxy 🚀
+BOT_STATUS=Watching over the galaxy
