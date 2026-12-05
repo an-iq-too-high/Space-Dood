@@ -27,6 +27,8 @@ jobs:
 
       - name: Install Groq
         run: pip install groq
+      - name: Install dotenv
+        run: pip install python-dotenv
 
       - name: Start Discord Bot
         env:
