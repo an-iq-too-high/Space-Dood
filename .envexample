@@ -1,0 +1,22 @@
+# --- Discord ---
+DISCORD_SECRET=your_discord_bot_token
+
+# --- Groq AI ---
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_TEMPERATURE=1
+GROQ_MAX_TOKENS=2048
+GROQ_REASONING_EFFORT=medium
+
+# --- Gmail SMTP ---
+EMAIL_ADDRESS=your_email@gmail.com
+EMAIL_APP_PASSWORD=your_gmail_app_password
+
+# --- Optional AI Settings ---
+AI_ENABLED=true
+AI_MAX_HISTORY=0
+AI_SYSTEM_PROMPT=You are Space Dood, a friendly and helpful Discord bot!
+
+# --- Optional Bot Settings ---
+BOT_PREFIX=!
+BOT_STATUS=Watching over the galaxy 🚀
