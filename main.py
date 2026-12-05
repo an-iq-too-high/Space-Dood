@@ -5,8 +5,8 @@ import datetime
 import asyncio
 import aiohttp
 import smtplib
-from email.message import EmailMessage
 import discord
+from email.message import EmailMessage
 from discord.ext import commands, tasks
 from discord import app_commands
 from groq import Groq
