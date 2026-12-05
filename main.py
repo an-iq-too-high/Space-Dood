@@ -2337,6 +2337,7 @@ async def ticketrole_slash(
     description="Create the ticket panel"
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def ticketpanel_slash(interaction: discord.Interaction):
     if interaction.guild is None:
         await interaction.response.send_message(
@@ -2395,6 +2396,7 @@ async def ticketclose_slash(interaction: discord.Interaction):
     description="Set up the Modmail system"
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def modmailsetup_slash(interaction: discord.Interaction):
     if interaction.guild is None:
         await interaction.response.send_message(
@@ -2464,6 +2466,7 @@ async def closemail_slash(interaction: discord.Interaction):
     channel="The channel where greetings should be sent"
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def greet_slash(
     interaction: discord.Interaction,
     channel: discord.TextChannel
@@ -2501,6 +2504,7 @@ async def greet_slash(
     )
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def greetmsg_slash(interaction: discord.Interaction, message: str):
     if interaction.guild is None:
         await interaction.response.send_message(
@@ -2542,6 +2546,7 @@ async def greetmsg_slash(interaction: discord.Interaction, message: str):
     channel="The voice channel members join to create temp channels"
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def tempvoice_slash(
     interaction: discord.Interaction,
     channel: discord.VoiceChannel
@@ -3022,6 +3027,8 @@ async def kick_slash(
     member="The member to ban",
     reason="Why they are being banned"
 )
+@app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def ban_slash(
     interaction: discord.Interaction,
     member: discord.Member,
@@ -3043,6 +3050,8 @@ async def ban_slash(
     minutes="Timeout duration in minutes",
     reason="Why they are being timed out"
 )
+@app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def timeout_slash(
     interaction: discord.Interaction,
     member: discord.Member,
@@ -3068,6 +3077,8 @@ async def timeout_slash(
     member="The member to warn",
     reason="Why they are receiving a warning"
 )
+@app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def warn_slash(
     interaction: discord.Interaction,
     member: discord.Member,
@@ -3107,6 +3118,7 @@ async def eightball_slash(
     description="Start a giveaway"
 )
 @app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 @app_commands.describe(
     duration="Duration in seconds (10–604800)",
     prize="What are you giving away?"
@@ -3167,6 +3179,8 @@ async def giveaway_slash(
     answer2="The second answer",
     answer3="The third answer (optional)"
 )
+@app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
 async def poll_slash(
     interaction: discord.Interaction,
     question: str,
@@ -3375,6 +3389,7 @@ lockdown_group = app_commands.Group(
 
 @lockdown_group.command(name="channel", description="Lock a text channel")
 @app_commands.describe(channel="The channel to lock")
+@app_commands.default_permissions(manage_guild=True)
 @app_commands.checks.has_permissions(manage_guild=True)
 async def lockdown_channel(
     interaction: discord.Interaction,
@@ -3423,7 +3438,7 @@ async def lockdown_channel(
             interaction.guild.id, channel.id, previous_permissions
         )
         await interaction.response.send_message(
-            f"🔒 {channel.mention} is now threads-only! Members can create and chat in threads, but not send messages directly in the channel.",
+            f"🔒 {channel.mention} is now threads-only! Members cannot send messages directly in the channel anymore.",
             ephemeral=True
         )
     except discord.Forbidden:
@@ -3441,6 +3456,7 @@ async def lockdown_channel(
 
 @lockdown_group.command(name="off", description="Unlock a text channel")
 @app_commands.describe(channel="The channel to unlock")
+@app_commands.default_permissions(manage_guild=True)
 @app_commands.checks.has_permissions(manage_guild=True)
 async def lockdown_off(
     interaction: discord.Interaction,
