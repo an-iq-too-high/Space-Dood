@@ -11,7 +11,7 @@ concurrency:
 jobs:
   bot:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 1440
 
     steps:
       - name: Get latest code
