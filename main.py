@@ -3050,9 +3050,9 @@ async def question_slash(
         )
         return
 
-    if len(prompt) > 1500:
+    if len(prompt) > 15000:
         await interaction.response.send_message(
-            "Your question must be 1500 characters or fewer!",
+            "Your question must be 15,000 characters or fewer!",
             ephemeral=True
         )
         return
@@ -3071,10 +3071,10 @@ async def question_slash(
     if not answer:
         answer = "❌ Groq returned an empty response."
 
-    # Discord messages have a 2000-character limit.
+    # Discord messages have a 20,000-character limit.
     chunks = [
-        answer[i:i + 1900]
-        for i in range(0, len(answer), 1900)
+        answer[i:i + 19000]
+        for i in range(0, len(answer), 19000)
     ]
 
     for chunk in chunks:
