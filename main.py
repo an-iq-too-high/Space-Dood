@@ -2844,6 +2844,38 @@ async def question_slash(
     for chunk in chunks:
         await interaction.followup.send(chunk)
 
+# ==================================
+# BULK DELETE (/)
+# ==================================
+@bot.tree.command(
+    name="bulkdelete",
+    description="Delete a number of recent messages"
+)
+@app_commands.default_permissions(manage_guild=True)
+@app_commands.checks.has_permissions(manage_guild=True)
+@app_commands.describe(
+    amount="Number of messages to delete (1-100)"
+)
+async def bulkdelete(
+    interaction: discord.Interaction,
+    amount: app_commands.Range[int, 1, 100]
+):
+    if not interaction.channel.permissions_for(interaction.guild.me).manage_messages:
+        await interaction.response.send_message(
+            "❌ I need the Manage Messages permission!",
+            ephemeral=True
+        )
+        return
+
+    await interaction.response.defer(ephemeral=True)
+
+    deleted = await interaction.channel.purge(limit=amount)
+
+    await interaction.followup.send(
+        f"✅ Successfully deleted {len(deleted)} messages!",
+        ephemeral=True
+    )
+
 
 # ==================================
 # EMAIL-SLASH (/)
