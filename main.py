@@ -10,6 +10,9 @@ import discord
 from discord.ext import commands, tasks
 from discord import app_commands
 from groq import Groq
+from dotenv import load_dotenv
+
+load_dotenv()
 
 SYSTEM_PROMPT = """
 You are Space Dood, a friendly Discord bot.
@@ -21,6 +24,25 @@ If someone asks for your Privacy Policy, send them this: You can access my Priva
 
 Be helpful, friendly, and concise.
 """
+
+# ==================================
+# ENVIRONMENT CONFIGURATION
+# ==================================
+
+SYSTEM_PROMPT = os.getenv("AI_SYSTEM_PROMPT", SYSTEM_PROMPT)
+
+BOT_PREFIX = os.getenv("BOT_PREFIX", "!")
+BOT_STATUS = os.getenv("BOT_STATUS", "").strip()
+
+AI_ENABLED = os.getenv("AI_ENABLED", "true").lower() in (
+    "true", "1", "yes", "on"
+)
+
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+GROQ_TEMPERATURE = float(os.getenv("GROQ_TEMPERATURE", "1"))
+GROQ_MAX_TOKENS = int(os.getenv("GROQ_MAX_TOKENS", "2048"))
+GROQ_REASONING_EFFORT = os.getenv("GROQ_REASONING_EFFORT", "medium")
+
 
 # ==================================
 # BOT SETUP
@@ -46,7 +68,11 @@ class SpaceDood(commands.Bot):
             await self.change_presence(
                 activity=discord.Activity(
                     type=discord.ActivityType.watching,
-                    name=f"{len(self.guilds)} servers"
+                    name=(
+                         BOT_STATUS.replace("{server_count}", str(len(self.guilds)))
+                         if BOT_STATUS
+                         else f"{len(self.guilds)} servers"
+                    )
                 )
             )
 
@@ -55,7 +81,7 @@ class SpaceDood(commands.Bot):
         await self.wait_until_ready()
 
 
-bot = SpaceDood(command_prefix="!", intents=intents)
+bot = SpaceDood(command_prefix=BOT_PREFIX, intents=intents)
 
 # ==================================
 # JSON DATABASE HELPER
