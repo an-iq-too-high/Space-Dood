@@ -2798,6 +2798,12 @@ async def rps_slash(
 @bot.tree.command(
     name="question",
     description="Ask Space Dood's AI a question"
+    if not AI_ENABLED:
+    await interaction.response.send_message(
+        "❌ Space Dood's AI is currently disabled.",
+        ephemeral=True
+    )
+    return
 )
 @app_commands.describe(
     prompt="What would you like to ask Space Dood?"
@@ -2822,7 +2828,7 @@ async def question_slash(
 
     await interaction.response.defer(thinking=True)
 
-    answer = await ask_groq(prompt)
+    answer = await ask_groq(prompt, interaction.client)
 
     if not answer:
         answer = "❌ Groq returned an empty response."
