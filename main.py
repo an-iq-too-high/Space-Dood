@@ -1365,7 +1365,7 @@ async def get_animal_image(animal):
 # GROQ AI FUNCTION
 # ==================================
 
-async def ask_groq(question, user_id):
+async def ask_groq(question):
     api_key = os.getenv("GROQ_API_KEY")
 
     if not api_key:
